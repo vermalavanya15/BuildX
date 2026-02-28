@@ -20,6 +20,9 @@ const atsOutput = document.getElementById("atsOutput");
 const atsGenBtn = document.getElementById("atsGenBtn");
 const atsCopyBtn = document.getElementById("atsCopyBtn");
 const atsDownloadBtn = document.getElementById("atsDownloadBtn");
+const atsKeywords = document.getElementById("atsKeywords");
+const atsScore = document.getElementById("atsScore");
+const atsIncludeMissing = document.getElementById("atsIncludeMissing");
 const chatMessages = document.getElementById("chatMessages");
 const chatText = document.getElementById("chatText");
 const sendBtn = document.getElementById("sendBtn");
@@ -42,6 +45,7 @@ let meterSource;
 let meterRAF;
 let meterStream;
 const transcript = [];
+const interviewState = { questions: [], index: 0 };
 let setupState = {
   role: roleSelect.value,
   level: levelSelect.value,
@@ -124,7 +128,9 @@ function aiRespond(userText) {
 function initInterview() {
   chatMessages.innerHTML = "";
   addMsg("Welcome. I will ask you a few questions aligned with your role.", "ai");
-  aiPrompt("", setupState.resumeText).then(t => addMsg(t, "ai"));
+  interviewState.questions = getQuestionBank(setupState.role, setupState.level);
+  interviewState.index = 0;
+  askNextQuestion();
   interviewRole.textContent = setupState.role;
   interviewLevel.textContent = setupState.level;
   resumeContext.textContent = setupState.resumeText ? setupState.resumeText.slice(0, 600) : "No preview";
@@ -395,6 +401,9 @@ sendBtn.addEventListener("click", async () => {
   const { reply } = await aiRespond(t);
   addMsg(reply, "ai");
   collecting = false;
+  setTimeout(() => {
+    askNextQuestion();
+  }, 700);
 });
 chatText.addEventListener("keydown", (e) => {
   if (e.key === "Enter") sendBtn.click();
@@ -412,7 +421,9 @@ micBtn.addEventListener("click", async () => {
   }
 });
 atsGenBtn?.addEventListener("click", () => {
-  const out = generateATS(setupState.resumeText, setupState.role, setupState.level);
+  const missing = analyzeATSResume(setupState.resumeText, setupState.role).missing;
+  const includeMissing = !!atsIncludeMissing?.checked;
+  const out = generateATS(setupState.resumeText, setupState.role, setupState.level, includeMissing ? missing : []);
   atsOutput.textContent = out;
 });
 atsCopyBtn?.addEventListener("click", async () => {
@@ -455,6 +466,137 @@ window.addEventListener("hashchange", () => {
   routeTo(location.hash);
 });
 routeTo(location.hash);
+function getQuestionBank(role, level) {
+  const base = [
+    "Walk me through a recent project and your role.",
+    "Describe a challenging problem you solved and how.",
+    "Explain a design decision with trade-offs you considered.",
+    "Tell me about collaboration with cross-functional teams.",
+    "What would you improve in a previous system you built?",
+    "How do you ensure quality and reliability?",
+  ];
+  if (role === "Software Engineer") {
+    return [
+      "Design an API for a feature you shipped and its endpoints.",
+      "How would you scale a read-heavy service under sudden traffic?",
+      "Discuss debugging a production incident and the root cause.",
+      "Explain caching strategy and consistency trade-offs.",
+      "Walk through testing pyramid you applied and why.",
+      "Share a time you reduced latency; what changed?",
+    ];
+  }
+  if (role === "Product Manager") {
+    return [
+      "Define success metrics for a new feature launch.",
+      "Prioritize a roadmap with conflicting stakeholder needs.",
+      "Explain a decision using data from experiments.",
+      "Describe handling a missed delivery and your actions.",
+      "Outline a GTM plan for a new product.",
+      "How do you translate research into requirements?",
+    ];
+  }
+  if (role === "Data Scientist") {
+    return [
+      "Choose a model for a classification task and justify.",
+      "Explain feature engineering that boosted performance.",
+      "Discuss experiment design and significance.",
+      "Handle data drift in production pipelines.",
+      "Trade-offs between interpretability and accuracy.",
+      "How do you monitor and retrain models?",
+    ];
+  }
+  if (role === "UX Designer") {
+    return [
+      "Describe your user research approach for a redesign.",
+      "Map a flow and identify friction points.",
+      "Explain accessibility improvements you implemented.",
+      "Discuss prototyping and iteration process.",
+      "How do you measure design impact?",
+      "Maintain a design system across teams.",
+    ];
+  }
+  if (role === "DevOps Engineer") {
+    return [
+      "Design a CI/CD pipeline for microservices and rollbacks.",
+      "Explain observability stack and key SLOs you track.",
+      "Scale infrastructure cost-effectively under variable load.",
+      "Harden container supply chain and secrets management.",
+      "Incident response runbooks and postmortem improvements.",
+      "Blue/green vs canary deployments trade-offs.",
+    ];
+  }
+  if (role === "QA Engineer") {
+    return [
+      "Build a test strategy across unit, integration, e2e.",
+      "Automate flaky tests and stabilize pipelines.",
+      "Design exploratory testing for complex user flows.",
+      "Measure quality using defect trends and coverage.",
+      "Shift-left testing and collaboration with devs.",
+      "Data-driven tests and environment management.",
+    ];
+  }
+  if (role === "Security Engineer") {
+    return [
+      "Threat-model a new API and mitigations.",
+      "Design authN/Z and least-privilege access.",
+      "Handle secrets, key rotation, and audit trails.",
+      "Respond to an incident and lessons learned.",
+      "Secure SDLC and automated checks in CI.",
+      "Zero trust architecture considerations.",
+    ];
+  }
+  if (role === "Mobile Developer") {
+    return [
+      "Optimize app performance and startup time.",
+      "Design offline-first sync strategy.",
+      "Handle app navigation and state management.",
+      "Accessibility and device compatibility testing.",
+      "Release tooling and crash analytics.",
+      "Push notifications and background tasks.",
+    ];
+  }
+  if (role === "Data Engineer") {
+    return [
+      "Design a batch/stream pipeline with reliability.",
+      "Data modeling principles and partitioning.",
+      "Handle schema evolution and backfills.",
+      "Optimize queries and storage formats.",
+      "Metadata, lineage, and governance.",
+      "Orchestrators and failure recovery.",
+    ];
+  }
+  if (role === "Cloud Architect") {
+    return [
+      "Choose services for a multi-tier app on cloud.",
+      "Design multi-region resilience and failover.",
+      "Cost optimization with right-sizing and autoscaling.",
+      "Network architecture: VPC, subnets, security groups.",
+      "Landing zone and account structure.",
+      "Observability and compliance considerations.",
+    ];
+  }
+  if (role === "Business Analyst") {
+    return [
+      "Elicit requirements from diverse stakeholders.",
+      "Create process maps and identify bottlenecks.",
+      "Define KPIs and build dashboards.",
+      "Run discovery workshops and document outcomes.",
+      "Prioritize backlog by business value.",
+      "Manage change and measure impact.",
+    ];
+  }
+  return base;
+}
+function askNextQuestion() {
+  if (interviewState.index >= interviewState.questions.length) {
+    addMsg("That concludes the planned questions. Click End Interview to see results.", "ai");
+    return;
+  }
+  const qNum = interviewState.index + 1;
+  const q = interviewState.questions[interviewState.index];
+  addMsg(`Question ${qNum}: ${q}`, "ai");
+  interviewState.index += 1;
+}
 function renderATS(text, role) {
   if (!atsList) return;
   const result = analyzeATSResume(text, role);
@@ -466,6 +608,18 @@ function renderATS(text, role) {
   });
   if (!atsOutput.textContent) {
     atsOutput.textContent = "Click Generate ATS-friendly to create a clean plain-text version.";
+  }
+  if (atsKeywords) {
+    atsKeywords.innerHTML = "";
+    result.missing.forEach(k => {
+      const span = document.createElement("span");
+      span.className = "tag";
+      span.textContent = k;
+      atsKeywords.appendChild(span);
+    });
+  }
+  if (atsScore) {
+    atsScore.textContent = `${result.coverage}% keywords coverage`;
   }
 }
 function analyzeATSResume(text, role) {
@@ -479,7 +633,14 @@ function analyzeATSResume(text, role) {
   const bullets = (text || "").split(/\n/).filter(l => /^[\-\*\u2022]/.test(l.trim())).length;
   const kws = roleKeywords(role);
   let keywordHits = 0;
-  kws.forEach(k => { if (new RegExp(`\\b${k}\\b`, "i").test(text || "")) keywordHits++; });
+  const missing = [];
+  kws.forEach(k => {
+    if (new RegExp(`\\b${k}\\b`, "i").test(text || "")) {
+      keywordHits++;
+    } else {
+      missing.push(k);
+    }
+  });
   const issues = [];
   if (missingSections.length) issues.push(`Add sections: ${missingSections.join(", ")}`);
   if (!hasDates) issues.push("Add consistent date ranges (e.g., Jan 2023 – Dec 2024)");
@@ -487,20 +648,29 @@ function analyzeATSResume(text, role) {
   if (manySpaces) issues.push("Avoid multi-column or spaced layouts; use single column");
   if (hasTables) issues.push("Remove tables; use simple headings and bullets");
   if (nonAscii) issues.push("Remove special symbols; stick to ASCII characters");
-  if (keywordHits < Math.ceil(kws.length * 0.3)) issues.push("Include more role keywords to improve ATS matching");
+  const coverage = Math.round((keywordHits / Math.max(1, kws.length)) * 100);
+  if (coverage < 30) issues.push("Include more role keywords to improve ATS matching");
   if (!issues.length) issues.push("Your resume looks ATS-friendly. Consider fine-tuning keywords.");
-  return { issues };
+  return { issues, missing, coverage };
 }
 function roleKeywords(role) {
   if (role === "Software Engineer") return ["javascript","typescript","react","node","api","rest","graphql","aws","docker","kubernetes","sql","nosql","testing","microservices","ci","cd"];
   if (role === "Product Manager") return ["roadmap","okr","kpi","user research","a/b","prioritization","stakeholder","backlog","launch","gtm","requirements"];
   if (role === "Data Scientist") return ["python","pandas","numpy","scikit","tensorflow","pytorch","model","feature","ml","pipeline","statistics","experiment"];
   if (role === "UX Designer") return ["wireframes","prototype","figma","usability","accessibility","user research","interaction","design system","visual design"];
+  if (role === "DevOps Engineer") return ["ci","cd","observability","monitoring","prometheus","grafana","slo","blue green","canary","kubernetes","docker","infrastructure","terraform","incident"];
+  if (role === "QA Engineer") return ["testing","unit","integration","e2e","automation","coverage","flaky","regression","selenium","cypress","quality","defect"];
+  if (role === "Security Engineer") return ["auth","authorization","oauth","oidc","least privilege","secrets","vault","audit","sdlc","threat model","zero trust","encryption"];
+  if (role === "Mobile Developer") return ["ios","android","swift","kotlin","react native","flutter","performance","accessibility","crash","analytics","push","background"];
+  if (role === "Data Engineer") return ["spark","kafka","etl","elt","warehouse","lake","delta","parquet","schema","partitioning","airflow","orchestration","lineage"];
+  if (role === "Cloud Architect") return ["aws","azure","gcp","vpc","subnet","security group","autoscaling","load balancer","multi region","failover","landing zone","cost"];
+  if (role === "Business Analyst") return ["requirements","stakeholder","process","workflow","kpi","dashboard","analysis","value","backlog","change management"];
   return ["communication","problem solving","teamwork","leadership","planning"];
 }
-function generateATS(text, role, level) {
+function generateATS(text, role, level, missingKeywords = []) {
   const bullets = (text || "").split(/\n/).map(l => l.trim()).filter(l => /^(\-|\*|\u2022)/.test(l)).map(l => l.replace(/^(\-|\*|\u2022)\s*/, "")).slice(0, 6);
   const kw = roleKeywords(role).map(k => k.toUpperCase()).join(", ");
+  const missingLine = missingKeywords.length ? `\nSuggested Keywords\n ${missingKeywords.map(k => k.toUpperCase()).join(", ")}` : "";
   const lines = [
     "Name",
     "Email | Phone | Location | LinkedIn | GitHub",
@@ -510,6 +680,7 @@ function generateATS(text, role, level) {
     "",
     "Skills",
     ` ${kw}`,
+    missingLine,
     "",
     "Experience",
     " Company — Title | Location | MMM YYYY – MMM YYYY",
