@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Interview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="bg">
+    <div class="bg-gradient"></div>
+    <div class="bg-noise"></div>
+  </div>
+  <header class="nav">
+    <div class="brand">
+      <span class="brand-icon">∞</span>
+      <span class="brand-name">Aether Interview</span>
+    </div>
+    <div class="steps">
+      <div class="step" data-step="landing">Landing</div>
+      <div class="step" data-step="setup">Setup</div>
+      <div class="step" data-step="interview">Interview</div>
+      <div class="step" data-step="result">Result</div>
+    </div>
+  </header>
+
+  <main id="app">
+    <section id="page-landing" class="page active">
+      <div class="hero card enter">
+        <h1 class="hero-title">Ace Your AI-Powered Interview</h1>
+        <p class="hero-subtitle">Practice with a realistic AI interviewer tailored to your role.</p>
+        <div class="hero-actions">
+          <button id="ctaStart" class="btn btn-primary">Start Interview</button>
+        </div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat card">
+          <div class="stat-value">10k+</div>
+          <div class="stat-label">Sessions</div>
+        </div>
+        <div class="stat card">
+          <div class="stat-value">92%</div>
+          <div class="stat-label">Confidence Boost</div>
+        </div>
+        <div class="stat card">
+          <div class="stat-value">150+</div>
+          <div class="stat-label">Roles</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-setup" class="page">
+      <div class="grid-setup enter">
+        <div class="card">
+          <h2>Role</h2>
+          <select id="roleSelect" class="input">
+            <option value="Software Engineer">Software Engineer</option>
+            <option value="Product Manager">Product Manager</option>
+            <option value="Data Scientist">Data Scientist</option>
+            <option value="UX Designer">UX Designer</option>
+          </select>
+        </div>
+        <div class="card">
+          <h2>Experience Level</h2>
+          <select id="levelSelect" class="input">
+            <option value="Junior">Junior</option>
+            <option value="Mid">Mid</option>
+            <option value="Senior">Senior</option>
+            <option value="Lead">Lead</option>
+          </select>
+        </div>
+        <div class="card">
+          <h2>Resume Upload</h2>
+          <input id="resumeInput" type="file" accept=".pdf,.txt,.doc,.docx" />
+          <div id="resumeMeta" class="resume-meta"></div>
+        </div>
+        <div class="card">
+          <h2>ATS Optimization</h2>
+          <ul id="atsList" class="feedback-list"></ul>
+          <div class="setup-actions" style="justify-content:flex-start">
+            <button id="atsGenBtn" class="btn btn-secondary">Generate ATS-friendly</button>
+            <button id="atsCopyBtn" class="btn btn-secondary">Copy</button>
+            <button id="atsDownloadBtn" class="btn btn-secondary">Download TXT</button>
+          </div>
+          <div id="atsOutput" class="context-box code-block" style="margin-top:10px"></div>
+        </div>
+      </div>
+      <div class="setup-actions">
+        <button id="toInterview" class="btn btn-primary">Continue</button>
+      </div>
+    </section>
+
+    <section id="page-interview" class="page">
+      <div class="interview-layout enter">
+        <div class="chat card">
+          <div id="chatMessages" class="chat-messages"></div>
+          <div class="chat-input">
+            <input id="chatText" type="text" placeholder="Type your answer..." />
+            <button id="sendBtn" class="btn btn-secondary">Send</button>
+            <button id="micBtn" class="btn btn-mic" aria-pressed="false">
+              <span class="mic-dot"></span>
+              <span class="mic-label">Mic</span>
+            </button>
+            <button id="voiceBtn" class="btn btn-mic" aria-pressed="true">
+              <span class="mic-dot"></span>
+              <span class="mic-label">Voice</span>
+            </button>
+            <div id="micMeter" class="mic-meter"><div id="micLevel" class="mic-level"></div></div>
+            <span id="micStatus" class="mic-status"></span>
+          </div>
+        </div>
+        <aside class="sidebar card">
+          <div class="sidebar-section">
+            <div class="pill">Live</div>
+            <div id="interviewRole" class="sidebar-title"></div>
+            <div id="interviewLevel" class="sidebar-subtitle"></div>
+          </div>
+          <div class="sidebar-section">
+            <h3>Context</h3>
+            <div id="resumeContext" class="context-box"></div>
+          </div>
+          <div class="sidebar-section">
+            <button id="endInterview" class="btn btn-danger">End Interview</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="page-result" class="page">
+      <div class="result-grid enter">
+        <div class="score card">
+          <div class="score-value" id="scoreOverall">0</div>
+          <div class="score-label">Overall Score</div>
+        </div>
+        <div class="card">
+          <canvas id="resultChart"></canvas>
+        </div>
+        <div class="feedback card">
+          <h2>Feedback</h2>
+          <ul id="feedbackList" class="feedback-list"></ul>
+        </div>
+        <div class="card">
+          <h2>Action Plan</h2>
+          <ul id="actionList" class="feedback-list"></ul>
+        </div>
+      </div>
+      <div class="result-actions">
+        <button id="restartBtn" class="btn btn-secondary">Restart</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div>© 2026 Aether Interview</div>
+    <div class="footer-links">
+      <a href="#/">Home</a>
+      <a href="#/setup">Setup</a>
+      <a href="#/interview">Interview</a>
+      <a href="#/result">Result</a>
+    </div>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>
